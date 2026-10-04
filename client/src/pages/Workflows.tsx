@@ -804,23 +804,55 @@ function WorkflowDetail({
           <div>
             <label className="label">Recent events</label>
             <div className="border border-slate-200 rounded-lg max-h-60 overflow-y-auto divide-y divide-slate-100">
-              {events.map((e) => (
-                <div key={e._id} className="px-3 py-2 text-xs flex items-center justify-between gap-2">
-                  <span className="font-mono">{e.waId || "—"}</span>
-                  <span
-                    className={
-                      ["sent", "delivered", "read"].includes(e.status)
-                        ? "text-emerald-600"
-                        : e.status === "failed"
-                          ? "text-red-600"
-                          : "text-slate-400"
-                    }
-                  >
-                    {e.status}
-                    {e.error ? ` · ${e.error}` : ""}
-                  </span>
-                </div>
-              ))}
+              {events.map((e) => {
+                // Extract OTP or any body param values from payload to show alongside status
+                const payloadEntries = e.payload
+                  ? Object.entries(e.payload).filter(
+                    ([k]) =>
+                      k !== workflow.phoneField &&
+                      k !== workflow.nameField &&
+                      k !== "_id"
+                  )
+                  : [];
+                return (
+                  <div key={e._id} className="px-3 py-2 text-xs flex items-start justify-between gap-2">
+                    <div className="flex flex-col gap-0.5">
+                      <span className="font-mono">{e.waId || "—"}</span>
+                      {payloadEntries.length > 0 && (
+                        <span className="text-slate-500 font-mono">
+                          {payloadEntries.map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="flex flex-col items-end gap-0.5">
+                        <span
+                          className={
+                            ["sent", "delivered", "read"].includes(e.status)
+                              ? "text-emerald-600 font-medium"
+                              : e.status === "failed"
+                                ? "text-red-600"
+                                : "text-slate-400"
+                          }
+                        >
+                          {e.status}
+                        </span>
+                        {e.error && <span className="text-red-500 text-[10px]">{e.error}</span>}
+                      </div>
+                      <button
+                        className="text-slate-300 hover:text-red-500 transition-colors"
+                        title="Delete event"
+                        onClick={async () => {
+                          await api(`/workflows/${workflow._id}/events/${e._id}`, { method: "DELETE" });
+                          loadEvents();
+                        }}
+                      >
+                        <Trash2 size={12} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
               {events.length === 0 && <p className="px-3 py-6 text-center text-xs text-slate-400">No events yet</p>}
             </div>
           </div>
@@ -859,17 +891,31 @@ function ReportModal({ onClose }: { onClose: () => void }) {
           <div>
             <h3 className="font-semibold text-sm mb-2">Recent events</h3>
             <div className="border border-slate-200 rounded-lg max-h-80 overflow-y-auto divide-y divide-slate-100">
-              {data.recent.map((e) => (
-                <div key={e._id} className="px-4 py-2 text-xs flex justify-between">
-                  <span>
-                    <span className="font-medium">{e.workflow?.name || "—"}</span>{" "}
-                    <span className="font-mono text-slate-500">{e.waId}</span>
-                  </span>
-                  <span className="text-slate-500">
-                    {e.status} · {new Date(e.createdAt).toLocaleString()}
-                  </span>
-                </div>
-              ))}
+              {data.recent.map((e) => {
+                const extraFields = e.payload
+                  ? Object.entries(e.payload).filter(
+                    ([k]) => !["phone", "Mobile No.", "name", "_id"].includes(k)
+                  )
+                  : [];
+                return (
+                  <div key={e._id} className="px-4 py-2 text-xs flex justify-between items-start gap-2">
+                    <div className="flex flex-col gap-0.5">
+                      <span>
+                        <span className="font-medium">{e.workflow?.name || "—"}</span>{" "}
+                        <span className="font-mono text-slate-500">{e.waId}</span>
+                      </span>
+                      {extraFields.length > 0 && (
+                        <span className="font-mono text-slate-400">
+                          {extraFields.map(([k, v]) => `${k}: ${v}`).join(" · ")}
+                        </span>
+                      )}
+                    </div>
+                    <span className={`shrink-0 ${["sent", "delivered", "read"].includes(e.status) ? "text-emerald-600" : e.status === "failed" ? "text-red-500" : "text-slate-500"}`}>
+                      {e.status} · {new Date(e.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </div>

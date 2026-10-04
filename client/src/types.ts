@@ -221,7 +221,10 @@ export interface Ticket {
 export interface Conversation {
   _id: string;
   contact: Contact;
-  number: Pick<WabaNumber, "_id" | "label" | "displayPhoneNumber" | "verifiedName" | "qualityRating">;
+  number: Pick<
+    WabaNumber,
+    "_id" | "label" | "displayPhoneNumber" | "verifiedName" | "qualityRating"
+  >;
   status: "open" | "pending" | "closed";
   aiEnabled: boolean;
   botPaused: boolean;
@@ -304,7 +307,15 @@ export interface Broadcast {
   _id: string;
   name: string;
   description?: string;
-  number?: { _id: string; label: string; displayPhoneNumber: string; messagingLimit?: string; qualityRating?: string } | string;
+  number?:
+    | {
+        _id: string;
+        label: string;
+        displayPhoneNumber: string;
+        messagingLimit?: string;
+        qualityRating?: string;
+      }
+    | string;
   templateName: string;
   templateLanguage: string;
   templateCategory?: string;
@@ -312,7 +323,11 @@ export interface Broadcast {
   bodyVariables: BroadcastVariable[];
   headerVariables: BroadcastVariable[];
   buttonVariable?: BroadcastVariable;
-  headerMedia?: { type: "image" | "video" | "document"; link: string; filename?: string };
+  headerMedia?: {
+    type: "image" | "video" | "document";
+    link: string;
+    filename?: string;
+  };
   audienceTags: string[];
   audience: BroadcastAudience;
   speed: "safe" | "normal" | "fast";
@@ -384,6 +399,7 @@ export interface WorkflowEvent {
   status: string;
   error?: string;
   createdAt: string;
+  payload?: Record<string, any>;
   workflow?: { name: string };
 }
 
@@ -405,7 +421,12 @@ export interface Settings {
   optOutKeywords: string[];
   optOutReply: string;
   outsideHoursMessage: string;
-  businessHours: { start: string; end: string; timezone: string; enabled: boolean };
+  businessHours: {
+    start: string;
+    end: string;
+    timezone: string;
+    enabled: boolean;
+  };
   maxAiRepliesPerHour: number;
   maxReplyChars: number;
   maxMarketingPerContactPerDay: number;

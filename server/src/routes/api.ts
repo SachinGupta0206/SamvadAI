@@ -1320,6 +1320,14 @@ apiRouter.get("/workflows/:id/events", async (req, res) => {
   res.json(items);
 });
 
+apiRouter.delete("/workflows/:id/events/:eventId", async (req, res) => {
+  await WorkflowEvent.deleteOne({
+    _id: req.params.eventId,
+    workflow: req.params.id,
+  });
+  res.json({ ok: true });
+});
+
 /** Aggregate report across all workflows. */
 apiRouter.get("/workflows-report", async (_req, res) => {
   const workflows = await Workflow.find().lean();
