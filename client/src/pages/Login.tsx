@@ -54,8 +54,8 @@ export default function Login() {
       <form onSubmit={submit} className="card w-full max-w-sm p-8 space-y-5">
         {/* Header */}
         <div className="text-center">
-          <div className="text-2xl font-bold text-brand-900">SVASTHA WABIZ</div>
-          <p className="text-sm text-slate-500 mt-1">AI-powered WhatsApp Business</p>
+          <div className="text-2xl font-bold text-brand-900">SamvadAI</div>
+          <p className="text-sm text-slate-500 mt-1">संवाद - AI-powered WhatsApp Business</p>
         </div>
 
         {/* Tab toggle */}

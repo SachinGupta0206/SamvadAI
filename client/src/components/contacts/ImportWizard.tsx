@@ -58,7 +58,7 @@ interface Result {
 }
 
 const STEPS = ["Upload", "Match columns", "Review", "Done"];
-const CC_KEY = "svastha_default_cc";
+const CC_KEY = "samvadai_default_cc";
 
 export default function ImportWizard({
   onClose,
@@ -190,13 +190,12 @@ export default function ImportWizard({
             {STEPS.map((s, i) => (
               <div key={s} className="flex items-center gap-2 flex-1">
                 <span
-                  className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-semibold ${
-                    i < step
+                  className={`w-6 h-6 rounded-full text-xs flex items-center justify-center font-semibold ${i < step
                       ? "bg-brand-600 text-white"
                       : i === step
                         ? "bg-brand-100 text-brand-700 ring-2 ring-brand-500"
                         : "bg-slate-100 text-slate-400"
-                  }`}
+                    }`}
                 >
                   {i < step ? "✓" : i + 1}
                 </span>
@@ -232,9 +231,8 @@ export default function ImportWizard({
                   if (f) onFile(f);
                 }}
                 onClick={() => fileRef.current?.click()}
-                className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors ${
-                  dragging ? "border-brand-500 bg-brand-50" : "border-slate-300 hover:border-brand-400 hover:bg-slate-50"
-                }`}
+                className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-colors ${dragging ? "border-brand-500 bg-brand-50" : "border-slate-300 hover:border-brand-400 hover:bg-slate-50"
+                  }`}
               >
                 <FileSpreadsheet size={36} className="mx-auto text-brand-600 mb-3" />
                 <p className="font-medium">{busy ? "Reading file…" : "Drop your file here, or click to browse"}</p>

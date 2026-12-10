@@ -28,13 +28,13 @@ async function main() {
       limit: "25mb",
       verify: (req, _res, buf) => {
         (req as any).rawBody = buf;
-      }
-    })
+      },
+    }),
   );
   app.use(express.urlencoded({ extended: true }));
 
   app.get("/api/health", (_req, res) =>
-    res.json({ ok: true, name: "SVASTHA WABIZ", brain: brainStatus() })
+    res.json({ ok: true, name: "SamvadAI", brain: brainStatus() }),
   );
   app.use("/api/webhook", webhookRouter); // Meta → us
   app.use("/api/hooks", hooksRouter); // your apps → us (workflow triggers)
@@ -45,7 +45,8 @@ async function main() {
   app.use(express.static(publicDir));
   app.get(/^(?!\/api).*/, (_req, res) => {
     res.sendFile(path.join(publicDir, "index.html"), (err) => {
-      if (err) res.status(404).send("SVASTHA WABIZ API running. Frontend not built.");
+      if (err)
+        res.status(404).send("SamvadAI API running. Frontend not built.");
     });
   });
 
@@ -64,7 +65,7 @@ async function main() {
   startHealthSync();
 
   server.listen(env.port, () => {
-    console.log(`[server] SVASTHA WABIZ listening on :${env.port}`);
+    console.log(`[server] SamvadAI listening on :${env.port}`);
   });
 }
 

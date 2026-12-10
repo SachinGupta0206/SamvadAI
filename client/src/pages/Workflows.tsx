@@ -58,8 +58,24 @@ export default function Workflows() {
   }, [load]);
 
   async function toggle(w: Workflow) {
-    await api(`/workflows/${w._id}`, { method: "PATCH", body: { enabled: !w.enabled } });
-    load();
+    // Optimistic update - instant UI feedback
+    setWorkflows((prev) =>
+      prev.map((workflow) =>
+        workflow._id === w._id ? { ...workflow, enabled: !workflow.enabled } : workflow
+      )
+    );
+
+    try {
+      await api(`/workflows/${w._id}`, { method: "PATCH", body: { enabled: !w.enabled } });
+    } catch (error) {
+      // Rollback on error
+      setWorkflows((prev) =>
+        prev.map((workflow) =>
+          workflow._id === w._id ? { ...workflow, enabled: !workflow.enabled } : workflow
+        )
+      );
+      console.error("Failed to toggle workflow:", error);
+    }
   }
 
   async function remove(w: Workflow) {

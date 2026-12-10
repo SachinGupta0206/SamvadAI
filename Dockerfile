@@ -1,4 +1,4 @@
-# SVASTHA WABIZ — single-container build (API serves the built React app)
+# SamvadAI — single-container build (API serves the built React app)
 FROM node:22-alpine AS build
 WORKDIR /app
 

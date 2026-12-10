@@ -4,7 +4,7 @@ import { fireWorkflow, queueWorkflow } from "../services/workflows";
 
 /**
  * Public workflow endpoint — no dashboard auth, protected by the per-workflow secret.
- * POST /api/hooks/:key   header: x-svastha-secret  (or ?secret=)
+ * POST /api/hooks/:key   header: x-samvadai-secret  (or ?secret=)
  */
 export const hooksRouter = Router();
 
@@ -17,7 +17,7 @@ hooksRouter.all("/:key", async (req, res) => {
   // If workflow has no secret set, skip auth check entirely
   if (workflow.secret) {
     const provided =
-      (req.headers["x-svastha-secret"] as string) ||
+      (req.headers["x-samvadai-secret"] as string) ||
       (req.query.secret as string) ||
       "";
     if (provided !== workflow.secret) {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ShieldCheck } from "lucide-react";
 import { api } from "../lib/api";
 import type { Settings } from "../types";
@@ -20,6 +20,14 @@ export default function SettingsPage() {
   }, []);
 
   const dirty = !!s && JSON.stringify(s) !== original.current;
+
+  // Optimized update function
+  const updateSetting = useCallback(<K extends keyof Settings>(key: K, value: Settings[K]) => {
+    setS((prev) => {
+      if (!prev) return prev;
+      return { ...prev, [key]: value };
+    });
+  }, []);
 
   // Don't let unsaved changes disappear silently on navigation/refresh.
   useEffect(() => {
@@ -62,7 +70,11 @@ export default function SettingsPage() {
             <h2 className="font-semibold">General</h2>
             <div>
               <label className="label">Business name</label>
-              <input className="input" value={s.businessName} onChange={(e) => setS({ ...s, businessName: e.target.value })} />
+              <input
+                className="input"
+                value={s.businessName}
+                onChange={(e) => updateSetting("businessName", e.target.value)}
+              />
             </div>
           </div>
 
@@ -74,7 +86,7 @@ export default function SettingsPage() {
                 <input
                   type="checkbox"
                   checked={s.aiGlobalEnabled}
-                  onChange={(e) => setS({ ...s, aiGlobalEnabled: e.target.checked })}
+                  onChange={(e) => updateSetting("aiGlobalEnabled", e.target.checked)}
                   className="w-4 h-4 accent-emerald-600"
                 />
                 Enabled globally
@@ -98,25 +110,25 @@ export default function SettingsPage() {
 
             <Toggle
               checked={s.frustrationAutoHandoff}
-              onChange={(v) => setS({ ...s, frustrationAutoHandoff: v })}
+              onChange={(v) => updateSetting("frustrationAutoHandoff", v)}
               label="Label frustrated customers as at-risk"
               hint="Adds an at-risk label in the inbox. Whether a support call is raised is decided by One Mind."
             />
             <Toggle
               checked={s.blockPromoWhenNotAsked}
-              onChange={(v) => setS({ ...s, blockPromoWhenNotAsked: v })}
+              onChange={(v) => updateSetting("blockPromoWhenNotAsked", v)}
               label="Block promotional language the customer didn't ask for"
               hint="Unsolicited selling inside a support chat is the most common cause of reports."
             />
             <Toggle
               checked={s.conservativeOnYellowQuality}
-              onChange={(v) => setS({ ...s, conservativeOnYellowQuality: v })}
+              onChange={(v) => updateSetting("conservativeOnYellowQuality", v)}
               label="Caution mode when quality drops to YELLOW"
               hint="Shorter, strictly factual replies and no promotional content until the rating recovers."
             />
             <Toggle
               checked={s.autoPauseMarketingOnDegrade}
-              onChange={(v) => setS({ ...s, autoPauseMarketingOnDegrade: v })}
+              onChange={(v) => updateSetting("autoPauseMarketingOnDegrade", v)}
               label="Cancel running broadcasts if a number goes RED"
               hint="Stops the bleeding before Meta cuts your messaging tier."
             />
@@ -129,7 +141,7 @@ export default function SettingsPage() {
                   type="number"
                   min={0}
                   value={s.maxLinksPerReply}
-                  onChange={(e) => setS({ ...s, maxLinksPerReply: parseInt(e.target.value) || 0 })}
+                  onChange={(e) => updateSetting("maxLinksPerReply", parseInt(e.target.value) || 0)}
                 />
               </div>
             </div>
@@ -150,7 +162,7 @@ export default function SettingsPage() {
                   className="input"
                   type="number"
                   value={s.maxAiRepliesPerHour}
-                  onChange={(e) => setS({ ...s, maxAiRepliesPerHour: parseInt(e.target.value) || 20 })}
+                  onChange={(e) => updateSetting("maxAiRepliesPerHour", parseInt(e.target.value) || 20)}
                 />
               </div>
               <div>
@@ -159,7 +171,7 @@ export default function SettingsPage() {
                   className="input"
                   type="number"
                   value={s.maxReplyChars}
-                  onChange={(e) => setS({ ...s, maxReplyChars: parseInt(e.target.value) || 900 })}
+                  onChange={(e) => updateSetting("maxReplyChars", parseInt(e.target.value) || 900)}
                 />
               </div>
               <div>
@@ -168,7 +180,7 @@ export default function SettingsPage() {
                   className="input"
                   type="number"
                   value={s.maxMarketingPerContactPerDay}
-                  onChange={(e) => setS({ ...s, maxMarketingPerContactPerDay: parseInt(e.target.value) || 2 })}
+                  onChange={(e) => updateSetting("maxMarketingPerContactPerDay", parseInt(e.target.value) || 2)}
                 />
               </div>
               <div>
@@ -177,13 +189,13 @@ export default function SettingsPage() {
                   className="input"
                   type="number"
                   value={s.pauseAiAfterHumanReplyMinutes}
-                  onChange={(e) => setS({ ...s, pauseAiAfterHumanReplyMinutes: parseInt(e.target.value) || 0 })}
+                  onChange={(e) => updateSetting("pauseAiAfterHumanReplyMinutes", parseInt(e.target.value) || 0)}
                 />
               </div>
             </div>
             <Toggle
               checked={s.blockSendOnRedQuality}
-              onChange={(v) => setS({ ...s, blockSendOnRedQuality: v })}
+              onChange={(v) => updateSetting("blockSendOnRedQuality", v)}
               label="Pause marketing sends when quality is RED"
             />
             <div>
@@ -191,12 +203,16 @@ export default function SettingsPage() {
               <input
                 className="input"
                 value={s.optOutKeywords.join(", ")}
-                onChange={(e) => setS({ ...s, optOutKeywords: e.target.value.split(",").map((k) => k.trim()).filter(Boolean) })}
+                onChange={(e) => updateSetting("optOutKeywords", e.target.value.split(",").map((k) => k.trim()).filter(Boolean))}
               />
             </div>
             <div>
               <label className="label">Opt-out confirmation message</label>
-              <input className="input" value={s.optOutReply} onChange={(e) => setS({ ...s, optOutReply: e.target.value })} />
+              <input
+                className="input"
+                value={s.optOutReply}
+                onChange={(e) => updateSetting("optOutReply", e.target.value)}
+              />
             </div>
           </div>
 
@@ -206,9 +222,8 @@ export default function SettingsPage() {
 
       {/* Sticky save bar — nothing is stored until you press this */}
       <div
-        className={`fixed bottom-0 left-60 right-0 border-t px-8 py-3 flex items-center justify-between transition-colors ${
-          dirty ? "bg-amber-50 border-amber-200" : "bg-white border-slate-200"
-        }`}
+        className={`fixed bottom-0 left-60 right-0 border-t px-8 py-3 flex items-center justify-between transition-colors ${dirty ? "bg-amber-50 border-amber-200" : "bg-white border-slate-200"
+          }`}
       >
         <span className="text-sm flex items-center gap-2">
           {dirty ? (
@@ -234,7 +249,7 @@ export default function SettingsPage() {
 function OneMindNote() {
   const [st, setSt] = useState<{ configured: boolean; version: string | null; lastError: string | null } | null>(null);
   useEffect(() => {
-    api<{ configured: boolean; version: string | null; lastError: string | null }>("/one-mind").then(setSt).catch(() => {});
+    api<{ configured: boolean; version: string | null; lastError: string | null }>("/one-mind").then(setSt).catch(() => { });
   }, []);
   return (
     <div className="rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-900">

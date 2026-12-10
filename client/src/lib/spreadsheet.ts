@@ -30,8 +30,11 @@ function tidy(matrix: string[][], fileName: string): ParsedSheet {
     const h = (headerRow[i] || "").replace(/^﻿/, "").trim();
     return h || `Column ${i + 1}`;
   });
-  const rows = nonEmpty.slice(1).map((r) => Array.from({ length: width }, (_, i) => (r[i] ?? "").trim()));
-  if (!rows.length) throw new Error("The file only has a header row — no contacts in it.");
+  const rows = nonEmpty
+    .slice(1)
+    .map((r) => Array.from({ length: width }, (_, i) => (r[i] ?? "").trim()));
+  if (!rows.length)
+    throw new Error("The file only has a header row — no contacts in it.");
   return { headers, rows, fileName };
 }
 
@@ -57,7 +60,10 @@ export async function parseSpreadsheet(file: File): Promise<ParsedSheet> {
 }
 
 /** CSV, TSV, or rows pasted straight from Excel / Google Sheets. */
-export async function parseText(text: string, fileName = "Pasted data"): Promise<ParsedSheet> {
+export async function parseText(
+  text: string,
+  fileName = "Pasted data",
+): Promise<ParsedSheet> {
   const { default: papa } = await import("papaparse");
   const result = papa.parse<string[]>(text.trim(), {
     skipEmptyLines: "greedy",
@@ -98,7 +104,10 @@ export const TARGET_LABELS: Record<ColumnTarget, string> = {
 
 const PATTERNS: [ColumnTarget, RegExp][] = [
   ["countryCode", /^(country[\s_-]?code|cc|dial[\s_-]?code|isd)$/i],
-  ["phone", /phone|mobile|whats\s?app|wa[\s_-]?id|cell|contact[\s_-]?(no|number)|^number$|^mob/i],
+  [
+    "phone",
+    /phone|mobile|whats\s?app|wa[\s_-]?id|cell|contact[\s_-]?(no|number)|^number$|^mob/i,
+  ],
   ["firstName", /^first[\s_-]?name$|^fname$|^given/i],
   ["lastName", /^last[\s_-]?name$|^lname$|^surname$|^family/i],
   ["name", /name/i],
@@ -131,11 +140,16 @@ export function guessMapping(sheet: ParsedSheet): ColumnTarget[] {
 
   // No header matched a phone column — find one by its contents.
   if (!used.has("phone")) {
-    const idx = sheet.headers.findIndex((_, i) => looksLikePhones(sheet.rows.map((r) => r[i])));
+    const idx = sheet.headers.findIndex((_, i) =>
+      looksLikePhones(sheet.rows.map((r) => r[i])),
+    );
     if (idx >= 0) mapping[idx] = "phone";
   }
   // A full name column makes first/last redundant, and vice versa.
-  if (mapping.includes("name") && (mapping.includes("firstName") || mapping.includes("lastName"))) {
+  if (
+    mapping.includes("name") &&
+    (mapping.includes("firstName") || mapping.includes("lastName"))
+  ) {
     const i = mapping.indexOf("name");
     mapping[i] = "attribute";
   }
@@ -151,9 +165,19 @@ export interface ImportRow {
   attributes: Record<string, string>;
 }
 
-export function buildRows(sheet: ParsedSheet, mapping: ColumnTarget[]): ImportRow[] {
+export function buildRows(
+  sheet: ParsedSheet,
+  mapping: ColumnTarget[],
+): ImportRow[] {
   return sheet.rows.map((cells) => {
-    const row: ImportRow = { phone: "", name: "", email: "", tags: "", notes: "", attributes: {} };
+    const row: ImportRow = {
+      phone: "",
+      name: "",
+      email: "",
+      tags: "",
+      notes: "",
+      attributes: {},
+    };
     let cc = "";
     let first = "";
     let last = "";
@@ -193,7 +217,8 @@ export function buildRows(sheet: ParsedSheet, mapping: ColumnTarget[]): ImportRo
     // Separate country-code column: glue it on unless the number already has one.
     if (cc && row.phone && !row.phone.trim().startsWith("+")) {
       const digits = row.phone.replace(/[^0-9]/g, "");
-      if (!digits.startsWith(cc) || digits.length <= 10) row.phone = `+${cc}${digits}`;
+      if (!digits.startsWith(cc) || digits.length <= 10)
+        row.phone = `+${cc}${digits}`;
     }
     return row;
   });
@@ -212,24 +237,39 @@ function saveBlob(blob: Blob, name: string) {
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
 
-export function downloadCsv(header: string[], rows: (string | number)[][], name: string) {
+export function downloadCsv(
+  header: string[],
+  rows: (string | number)[][],
+  name: string,
+) {
   const esc = (v: unknown) => {
     const s = v === null || v === undefined ? "" : String(v);
     return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
-  const csv = "﻿" + [header, ...rows].map((r) => r.map(esc).join(",")).join("\r\n");
+  const csv =
+    "﻿" + [header, ...rows].map((r) => r.map(esc).join(",")).join("\r\n");
   saveBlob(new Blob([csv], { type: "text/csv;charset=utf-8" }), name);
 }
 
 /** Every cell written as text so Excel never reformats phone numbers. */
-export async function downloadXlsx(header: string[], rows: string[][], name: string) {
+export async function downloadXlsx(
+  header: string[],
+  rows: string[][],
+  name: string,
+) {
   const data = [
-    header.map((h) => ({ value: h, type: String, fontWeight: "bold" as const })),
+    header.map((h) => ({
+      value: h,
+      type: String,
+      fontWeight: "bold" as const,
+    })),
     ...rows.map((r) => r.map((v) => ({ value: v ?? "", type: String }))),
   ];
   const { default: writeXlsxFile } = await import("write-excel-file/browser");
   const blob = await writeXlsxFile(data as any, {
-    columns: header.map((h) => ({ width: Math.min(40, Math.max(12, h.length + 4)) })),
+    columns: header.map((h) => ({
+      width: Math.min(40, Math.max(12, h.length + 4)),
+    })),
   }).toBlob();
   saveBlob(blob, name);
 }
@@ -250,11 +290,17 @@ export function downloadSampleCsv() {
   downloadCsv(
     ["phone", "name", "email", "tags", "city"],
     [
-      ["+91 98765 43210", "Asha Rao", "asha@example.com", "lead; 21-day", "Pune"],
+      [
+        "+91 98765 43210",
+        "Asha Rao",
+        "asha@example.com",
+        "lead; 21-day",
+        "Pune",
+      ],
       ["9812345678", "Vikram Singh", "", "customer", "Delhi"],
       ["+14155552671", "Priya Shah", "priya@example.com", "", "San Francisco"],
     ],
-    "svastha-contacts-template.csv",
+    "samvadai-contacts-template.csv",
   );
 }
 
@@ -262,7 +308,8 @@ export function downloadSampleCsv() {
 export function formatPhone(waId: string, masked?: boolean): string {
   if (!waId) return "—";
   if (masked) return waId;
-  if (/^91\d{10}$/.test(waId)) return `+91 ${waId.slice(2, 7)} ${waId.slice(7)}`;
+  if (/^91\d{10}$/.test(waId))
+    return `+91 ${waId.slice(2, 7)} ${waId.slice(7)}`;
   return `+${waId}`;
 }
 

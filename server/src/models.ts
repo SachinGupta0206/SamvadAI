@@ -41,7 +41,7 @@ export const User = model<IUser>("User", userSchema);
 
 // ── WABA phone number (multi-number support) ────────────
 export interface IWabaNumber extends Document {
-  label: string; // friendly name, e.g. "Svastha - Marketing"
+  label: string; // friendly name, e.g. "SamvadAI - Marketing"
   businessAccountId: string; // WABA ID
   phoneNumberId: string;
   displayPhoneNumber: string; // +91 98800 24120
@@ -355,7 +355,11 @@ export interface IBroadcast extends Document {
   bodyVariables: IBroadcastVariable[];
   headerVariables: IBroadcastVariable[];
   buttonVariable?: IBroadcastVariable;
-  headerMedia?: { type: "image" | "video" | "document"; link: string; filename?: string };
+  headerMedia?: {
+    type: "image" | "video" | "document";
+    link: string;
+    filename?: string;
+  };
   /** Legacy tag audience — mapped onto audience.includeTags. */
   audienceTags: string[];
   audience: IBroadcastAudience;
@@ -416,11 +420,19 @@ const broadcastSchema = new Schema<IBroadcast>(
       contactType: { type: String, default: "" },
       activeWithinDays: { type: Number, default: 0 },
       skipRecentlyBroadcastDays: { type: Number, default: 0 },
-      contactIds: { type: [Schema.Types.ObjectId], ref: "Contact", default: [] },
+      contactIds: {
+        type: [Schema.Types.ObjectId],
+        ref: "Contact",
+        default: [],
+      },
       retargetBroadcast: { type: Schema.Types.ObjectId, ref: "Broadcast" },
       retargetStatuses: { type: [String], default: [] },
     },
-    speed: { type: String, enum: ["safe", "normal", "fast"], default: "normal" },
+    speed: {
+      type: String,
+      enum: ["safe", "normal", "fast"],
+      default: "normal",
+    },
     scheduledAt: Date,
     startedAt: Date,
     completedAt: Date,
@@ -1063,7 +1075,7 @@ const settingsSchema = new Schema<ISettings>(
     // written by older versions, can still be read and migrated instead of
     // throwing a cast error. Credit: Sachin's "fixes id issue".
     _id: { type: Schema.Types.Mixed },
-    businessName: { type: String, default: "SVASTHA" },
+    businessName: { type: String, default: "SamvadAI" },
     aiProvider: { type: String, enum: ["claude", "openai"], default: "claude" },
     aiModel: { type: String, default: "claude-sonnet-5" },
     systemPrompt: {

@@ -1,12 +1,13 @@
 {
-  "name": "svastha-wabiz-server",
+  "name": "samvadai-server",
   "version": "1.0.0",
   "private": true,
   "main": "dist/index.js",
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "reset-password": "tsx src/reset-admin-password.ts"
   },
   "dependencies": {
     "axios": "^1.7.9",

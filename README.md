@@ -1,4 +1,4 @@
-# SVASTHA WABIZ
+# SamvadAI
 
 Your own AI-powered WhatsApp Business platform — a self-hosted replacement for BotBiz. Built on the official Meta WhatsApp Cloud API with a MERN + TypeScript stack.
 
@@ -20,23 +20,23 @@ Your own AI-powered WhatsApp Business platform — a self-hosted replacement for
 
 The AI is wrapped in a compliance layer that exists to keep your numbers on a **High** quality rating:
 
-| Rule | How it's enforced |
-| --- | --- |
-| 24-hour customer service window | Free-form replies (AI or human) are blocked outside 24h of the customer's last message. The UI shows the countdown and offers to send an approved template instead. |
-| Opt-out is absolute | STOP / UNSUBSCRIBE (configurable, multi-language) instantly opts the contact out, pauses AI and bots, labels the chat, and confirms. START resumes. |
-| No spam loops | Max AI replies per chat per hour; identical consecutive messages are suppressed. |
-| Marketing frequency cap | Max marketing template messages per contact per day. |
-| Quality circuit breaker | When a number drops to RED, marketing sends pause automatically. |
-| Human takeover | When an agent replies, the AI holds back for a configurable window so it can't talk over them. |
-| Reply hygiene | Length cap, markdown converted to WhatsApp formatting, no headings/tables. |
-| Conduct rules in the prompt | No unsolicited promotion, no repeat messaging, no promises on price/refunds/outcomes, no requests for OTPs or card numbers, stop when the customer is annoyed. |
-| Tier-aware throttling | Broadcast pacing adapts to the number's messaging limit tier. |
-| **Pre-send review** | Every AI reply is inspected before it leaves. Promotional language in an unsolicited context, extra links, requests for OTP/card details, shouting and emoji spam are blocked or stripped. Blocked replies land in the chat as an internal note and flag the conversation for a human. |
-| **Escalate, don't guess** | If the answer isn't in the knowledge base, the AI returns an escalation marker instead of improvising. The customer gets a short holding message and the chat is handed to a human. Invented answers are the main source of complaints. |
-| **Frustration detection** | Anger, threats of complaints, "stop messaging", "not interested" — the AI stops immediately, apologises once, and labels the chat `at-risk`. A frustrated customer is one tap from blocking you. |
-| **Caution mode on YELLOW** | When a number's rating slips, replies get shorter and strictly factual, and all promotional content is withheld until it recovers. |
-| **Quality watchdog** | Every health sync records a snapshot. Any degradation raises a dashboard alert; a drop to RED cancels running broadcasts automatically. |
-| **Error-code intelligence** | Meta's failure codes are decoded and counted. Code 131049 ("withheld to protect user experience") is Meta warning you before a downgrade — it raises an alert rather than being buried in a log. |
+| Rule                            | How it's enforced                                                                                                                                                                                                                                                                      |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 24-hour customer service window | Free-form replies (AI or human) are blocked outside 24h of the customer's last message. The UI shows the countdown and offers to send an approved template instead.                                                                                                                    |
+| Opt-out is absolute             | STOP / UNSUBSCRIBE (configurable, multi-language) instantly opts the contact out, pauses AI and bots, labels the chat, and confirms. START resumes.                                                                                                                                    |
+| No spam loops                   | Max AI replies per chat per hour; identical consecutive messages are suppressed.                                                                                                                                                                                                       |
+| Marketing frequency cap         | Max marketing template messages per contact per day.                                                                                                                                                                                                                                   |
+| Quality circuit breaker         | When a number drops to RED, marketing sends pause automatically.                                                                                                                                                                                                                       |
+| Human takeover                  | When an agent replies, the AI holds back for a configurable window so it can't talk over them.                                                                                                                                                                                         |
+| Reply hygiene                   | Length cap, markdown converted to WhatsApp formatting, no headings/tables.                                                                                                                                                                                                             |
+| Conduct rules in the prompt     | No unsolicited promotion, no repeat messaging, no promises on price/refunds/outcomes, no requests for OTPs or card numbers, stop when the customer is annoyed.                                                                                                                         |
+| Tier-aware throttling           | Broadcast pacing adapts to the number's messaging limit tier.                                                                                                                                                                                                                          |
+| **Pre-send review**             | Every AI reply is inspected before it leaves. Promotional language in an unsolicited context, extra links, requests for OTP/card details, shouting and emoji spam are blocked or stripped. Blocked replies land in the chat as an internal note and flag the conversation for a human. |
+| **Escalate, don't guess**       | If the answer isn't in the knowledge base, the AI returns an escalation marker instead of improvising. The customer gets a short holding message and the chat is handed to a human. Invented answers are the main source of complaints.                                                |
+| **Frustration detection**       | Anger, threats of complaints, "stop messaging", "not interested" — the AI stops immediately, apologises once, and labels the chat `at-risk`. A frustrated customer is one tap from blocking you.                                                                                       |
+| **Caution mode on YELLOW**      | When a number's rating slips, replies get shorter and strictly factual, and all promotional content is withheld until it recovers.                                                                                                                                                     |
+| **Quality watchdog**            | Every health sync records a snapshot. Any degradation raises a dashboard alert; a drop to RED cancels running broadcasts automatically.                                                                                                                                                |
+| **Error-code intelligence**     | Meta's failure codes are decoded and counted. Code 131049 ("withheld to protect user experience") is Meta warning you before a downgrade — it raises an alert rather than being buried in a log.                                                                                       |
 
 **Inbox & lead management**
 
@@ -62,10 +62,10 @@ An action is a task the AI can perform. Each one becomes a tool the model can ca
 
 Two examples ship disabled, ready to edit:
 
-| Action | Fires when | What happens |
-| --- | --- | --- |
-| `book_sales_call` | A non-customer asks about a programme — "I want to know more about Ultimate 21 Day Weight Loss Challenge" | AI qualifies (programme, name, goal, preferred day/time, city), POSTs to your webhook, creates a Lead with a score, labels the chat, confirms the booking |
-| `raise_support_ticket` | An existing customer reports a problem | AI captures subject, detail, category and priority, POSTs to your webhook, creates a Ticket with a reference, confirms with that reference |
+| Action                 | Fires when                                                                                                | What happens                                                                                                                                              |
+| ---------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `book_sales_call`      | A non-customer asks about a programme — "I want to know more about Ultimate 21 Day Weight Loss Challenge" | AI qualifies (programme, name, goal, preferred day/time, city), POSTs to your webhook, creates a Lead with a score, labels the chat, confirms the booking |
+| `raise_support_ticket` | An existing customer reports a problem                                                                    | AI captures subject, detail, category and priority, POSTs to your webhook, creates a Ticket with a reference, confirms with that reference                |
 
 Key design decision: **the AI never writes the confirmation**. It's rendered from your template and only sent after the webhook returned 2xx. If the webhook fails, the customer is never told it worked — the chat is handed to a human and flagged `action-failed`. Failed runs can be retried from the Actions page.
 
@@ -115,7 +115,7 @@ routes/hooks.ts         public workflow endpoints
 ## 2. Meta WhatsApp Cloud API
 
 1. https://developers.facebook.com → **Create App** → "Business" → add the **WhatsApp** product.
-2. From *WhatsApp → API Setup*, note each **Phone Number ID** and the **WhatsApp Business Account ID** (WABA ID).
+2. From _WhatsApp → API Setup_, note each **Phone Number ID** and the **WhatsApp Business Account ID** (WABA ID).
 3. Create a **permanent token**: Business Settings → System Users → create a system user → assign the app + WABA with full control → generate a token with `whatsapp_business_messaging` and `whatsapp_business_management`. (The token on the API Setup page expires in 24h.)
 4. Pick any string as your **verify token** (e.g. `svastha-verify-2026`).
 
@@ -134,16 +134,17 @@ routes/hooks.ts         public workflow endpoints
 
 ## 4. Connect the webhook (once, for all numbers)
 
-1. Meta app → *WhatsApp → Configuration → Webhook* → **Edit**:
+1. Meta app → _WhatsApp → Configuration → Webhook_ → **Edit**:
    - Callback URL: `https://your-app.up.railway.app/api/webhook`
    - Verify token: your `WHATSAPP_VERIFY_TOKEN`
 2. **Verify and save**, then **Manage** → subscribe to the **messages** field.
 
-> **The step everyone misses.** Verifying the callback URL only tells Meta *where* to send this app's events. Your app must **also be subscribed to the WhatsApp Business Account** before Meta routes anything to it. Skip this and your webhook shows as verified while nothing ever arrives.
+> **The step everyone misses.** Verifying the callback URL only tells Meta _where_ to send this app's events. Your app must **also be subscribed to the WhatsApp Business Account** before Meta routes anything to it. Skip this and your webhook shows as verified while nothing ever arrives.
 >
 > WABIZ does this for you automatically when you add a number. If you added the number before this was in place, open **Numbers → Manage → Webhook delivery** and click **Subscribe**. The same panel lists every app currently receiving that account's webhooks — that's how you spot an old provider still sitting on the line.
 >
 > Manual equivalent, if you prefer the Graph API:
+>
 > ```
 > POST https://graph.facebook.com/v21.0/<WABA_ID>/subscribed_apps
 > GET  https://graph.facebook.com/v21.0/<WABA_ID>/subscribed_apps   # check who's listening
@@ -175,7 +176,7 @@ Example: send a confirmation when someone registers for a course.
    - Template: `reg_confirmed_group_plan`
    - Phone field: `phone` (or `customer.phone` if nested)
    - Body variables: `{{name}} | {{course.title}} | {{start_date}}`
-   - Send only once: *Once per contact*
+   - Send only once: _Once per contact_
    - Label the chat: `Course-Reg`
 3. Open the workflow, copy the URL and secret, and call it from your app:
 
@@ -205,14 +206,27 @@ Response codes: `200` sent, `202` skipped or failed (body explains why), `401` b
   "event": "book_sales_call",
   "action": "Book a sales call",
   "firedAt": "2026-08-25T09:12:44.000Z",
-  "contact": { "name": "Asha", "phone": "919876543210", "email": null,
-               "isCustomer": false, "externalId": null, "tags": ["lead"] },
-  "channel": { "number": "+15557533653", "numberLabel": "SVASTHA Marketing",
-               "conversationId": "66c1..." },
-  "data": { "programme": "Ultimate 21 Day Weight Loss Challenge",
-            "full_name": "Asha Rao", "goal": "lose 8kg before my wedding",
-            "preferred_day": "Saturday", "preferred_time": "after 6pm",
-            "city": "Bengaluru" }
+  "contact": {
+    "name": "Asha",
+    "phone": "919876543210",
+    "email": null,
+    "isCustomer": false,
+    "externalId": null,
+    "tags": ["lead"]
+  },
+  "channel": {
+    "number": "+15557533653",
+    "numberLabel": "SVASTHA Marketing",
+    "conversationId": "66c1..."
+  },
+  "data": {
+    "programme": "Ultimate 21 Day Weight Loss Challenge",
+    "full_name": "Asha Rao",
+    "goal": "lose 8kg before my wedding",
+    "preferred_day": "Saturday",
+    "preferred_time": "after 6pm",
+    "city": "Bengaluru"
+  }
 }
 ```
 
@@ -259,9 +273,9 @@ Settings now live in a single document with a fixed ID, and duplicates left over
 
 ## Troubleshooting: messaging limit shows UNKNOWN
 
-Meta omits `messaging_limit_tier` when the access token lacks `whatsapp_business_management`. WABIZ falls back to reading it from the Business Account listing, and if that also fails it says so in Numbers → Manage. Fix by regenerating the system-user token with **both** `whatsapp_business_messaging` and `whatsapp_business_management`, from a system user that has the app *and* the WABA assigned.
+Meta omits `messaging_limit_tier` when the access token lacks `whatsapp_business_management`. WABIZ falls back to reading it from the Business Account listing, and if that also fails it says so in Numbers → Manage. Fix by regenerating the system-user token with **both** `whatsapp_business_messaging` and `whatsapp_business_management`, from a system user that has the app _and_ the WABA assigned.
 
-The **Last event received** timestamp in Numbers → Manage tells you which half of the chain is broken. If it's updating, Meta is delivering and the problem is downstream (in routing or the number record). If it says *never*, Meta isn't sending — it's one of items 1–3.
+The **Last event received** timestamp in Numbers → Manage tells you which half of the chain is broken. If it's updating, Meta is delivering and the problem is downstream (in routing or the number record). If it says _never_, Meta isn't sending — it's one of items 1–3.
 
 ## Keeping quality high — practical notes
 

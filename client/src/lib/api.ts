@@ -1,4 +1,4 @@
-const TOKEN_KEY = "svastha_token";
+const TOKEN_KEY = "samvadai_token";
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);
@@ -12,15 +12,15 @@ export function clearToken(): void {
 
 export async function api<T = unknown>(
   path: string,
-  options: { method?: string; body?: unknown } = {}
+  options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const res = await fetch(`/api${path}`, {
     method: options.method || "GET",
     headers: {
       "Content-Type": "application/json",
-      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {})
+      ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
     },
-    body: options.body !== undefined ? JSON.stringify(options.body) : undefined
+    body: options.body !== undefined ? JSON.stringify(options.body) : undefined,
   });
   if (res.status === 401 && !path.startsWith("/auth")) {
     clearToken();
@@ -28,6 +28,7 @@ export async function api<T = unknown>(
     throw new Error("Unauthorized");
   }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error((data as any)?.error || `Request failed (${res.status})`);
+  if (!res.ok)
+    throw new Error((data as any)?.error || `Request failed (${res.status})`);
   return data as T;
 }
