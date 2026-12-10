@@ -64,8 +64,8 @@ export default function Login() {
             type="button"
             onClick={() => switchMode("login")}
             className={`flex-1 py-2 transition-colors ${mode === "login"
-                ? "bg-brand-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-50"
+              ? "bg-brand-600 text-white"
+              : "bg-white text-slate-600 hover:bg-slate-50"
               }`}
           >
             Sign in
@@ -74,8 +74,8 @@ export default function Login() {
             type="button"
             onClick={() => switchMode("register")}
             className={`flex-1 py-2 transition-colors ${mode === "register"
-                ? "bg-brand-600 text-white"
-                : "bg-white text-slate-600 hover:bg-slate-50"
+              ? "bg-brand-600 text-white"
+              : "bg-white text-slate-600 hover:bg-slate-50"
               }`}
           >
             Create account
@@ -147,6 +147,30 @@ export default function Login() {
               ? "Sign in"
               : "Create account"}
         </button>
+
+        {/* Demo Credentials - Only show on login mode */}
+        {mode === "login" && (
+          <div className="mt-4 p-3 bg-emerald-50 border border-emerald-200 rounded-lg">
+            <div className="flex items-start gap-2">
+              <svg className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <div className="text-xs">
+                <div className="font-semibold text-emerald-900 mb-1">Demo Credentials</div>
+                <div className="space-y-1 text-emerald-700">
+                  <div className="flex items-center gap-1">
+                    <span className="font-medium">Email:</span>
+                    <code className="bg-white px-1.5 py-0.5 rounded text-emerald-800">sgupta80903@gmail.com</code>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <span className="font-medium">Password:</span>
+                    <code className="bg-white px-1.5 py-0.5 rounded text-emerald-800">S@chin0206</code>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </form>
     </div>
   );
