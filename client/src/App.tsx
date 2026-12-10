@@ -59,8 +59,17 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full">
       <aside className="w-60 shrink-0 bg-brand-900 text-white flex flex-col">
         <div className="px-5 py-5 border-b border-white/10">
-          <div className="text-lg font-bold tracking-tight">SamvadAI</div>
-          <div className="text-xs text-brand-100/70 font-medium tracking-widest">संवाद</div>
+          <div className="flex items-center gap-3">
+            {/* Logo Icon */}
+            <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-emerald-500 to-emerald-600 flex items-center justify-center shadow-lg">
+              <span className="text-white font-bold text-lg">SA</span>
+            </div>
+            {/* Logo Text */}
+            <div>
+              <div className="text-lg font-bold tracking-tight">SamvadAI</div>
+              <div className="text-xs text-brand-100/70 font-medium">संवाद</div>
+            </div>
+          </div>
         </div>
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
           {visible.map(({ to, label, icon: Icon }) => (

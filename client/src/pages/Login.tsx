@@ -54,6 +54,10 @@ export default function Login() {
       <form onSubmit={submit} className="card w-full max-w-sm p-8 space-y-5">
         {/* Header */}
         <div className="text-center">
+          {/* Logo */}
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 shadow-lg mb-3">
+            <span className="text-white font-bold text-2xl">SA</span>
+          </div>
           <div className="text-2xl font-bold text-brand-900">SamvadAI</div>
           <p className="text-sm text-slate-500 mt-1">संवाद - AI-powered WhatsApp Business</p>
         </div>
